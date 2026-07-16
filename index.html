@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+<title>Minecraft 學習進度怪獸 ⛏️</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; image-rendering: pixelated; }
+  body {
+    font-family: 'Press Start 2P', monospace;
+    background: #2d2d2d;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 12px;
+    background-image:
+      repeating-linear-gradient(0deg, #3b3b3b 0px, #3b3b3b 2px, #4a4a4a 2px, #4a4a4a 4px),
+      repeating-linear-gradient(90deg, #3b3b3b 0px, #3b3b3b 2px, #4a4a4a 2px, #4a4a4a 4px);
+  }
+
+  /* ===== Minecraft Container ===== */
+  .container {
+    max-width: 520px;
+    width: 100%;
+    background: #c6c6c6;
+    border: 4px solid;
+    border-color: #ffffff #555555 #555555 #ffffff;
+    padding: 0;
+    position: relative;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    image-rendering: pixelated;
+    font-family: 'Courier New', monospace;
+  }
+
+  /* ===== Header ===== */
+  .header {
+    background: #4c4c4c;
+    border-bottom: 4px solid #2d2d2d;
+    padding: 14px 12px 10px 12px;
+    text-align: center;
+  }
+  .header h1 {
+    font-size: 18px;
+    color: #ffff55;
+    text-shadow: 2px 2px #3f3f00;
+    letter-spacing: 1px;
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+  }
+  .header .subtitle {
+    font-size: 10px;
+    color: #aaaaaa;
+    margin-top: 6px;
+    letter-spacing: 0.5px;
+  }
+
+  /* ===== Main Content BG ===== */
+  .content {
+    padding: 12px;
+    background: #b8b8b8;
+  }
+
+  /* ===== Monster Area ===== */
+  .monster-area {
+    position: relative;
+    text-align: center;
+    background: #8b8b8b;
+    border: 4px solid;
+    border-color: #555555 #ffffff #ffffff #555555;
+    padding: 10px;
+    margin-bottom: 10px;
+    min-height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .monster-area img {
+    max-width: 160px;
+    height: auto;
+    cursor: pointer;
+    transition: none;
+    image-rendering: pixelated;
+  }
+  .monster-area img.bounce {
+    animation: mcBounce 0.4s steps(3);
+  }
+  .monster-area img.feed-anim {
+    animation: mcFeed 0.5s steps(4);
+  }
+  .monster-level {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: #2d2d2d;
+    color: #55ff55;
+    border: 3px solid;
+    border-color: #5f5f5f #000000 #000000 #5f5f5f;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: bold;
+    font-family: 'Courier New', monospace;
+  }
+  .monster-name-tag {
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.7);
+    color: white;
+    padding: 3px 12px;
+    font-size: 9px;
+    border: 2px solid #000;
+    font-family: 'Courier New', monospace;
+    white-space: nowrap;
+  }
+
+  /* ===== XP Bar ===== */
+  .xp-section {
+    margin-bottom: 10px;
+    background: #8b8b8b;
+    border: 4px solid;
+    border-color: #555555 #ffffff #ffffff #555555;
+    padding: 10px;
+  }
+  .xp-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: #2d2d2d;
+    margin-bottom: 6px;
+    font-weight: bold;
+  }
+  .xp-label .xp-icon { color: #55ff55; font-size: 12px; }
+  .xp-bar-outer {
+    background: #2d2d2d;
+    border: 2px solid;
+    border-color: #000000 #555555 #555555 #000000;
+    height: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .xp-bar-inner {
+    height: 100%;
+    width: 0%;
+    background: repeating-linear-gradient(
+      90deg,
+      #55ff55 0px, #55ff55 8px,
+      #44dd44 8px, #44dd44 10px
+    );
+    transition: width 0.5s steps(8);
+    position: relative;
+  }
+  .xp-bar-inner::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+      90deg,
+      rgba(255,255,255,0.15) 0px, rgba(255,255,255,0.15) 4px,
+      transparent 4px, transparent 8px
+    );
+  }
+
+  .xp-text-sm {
+    text-align: center;
+    margin-top: 5px;
+    font-size: 9px;
+    color: #444;
+  }
+
+  .streak-display {
+    background: #2d2d2d;
+    color: #ffaa00;
+    text-align: center;
+    padding: 5px;
+    margin-top: 7px;
+    font-size: 10px;
+    border: 2px solid;
+    border-color: #555 #000 #000 #555;
+  }
+  .streak-display .fire {
+    color: #ff5500;
+  }
+  .streak-display .num {
+    color: #ffff55;
+    font-size: 14px;
+  }
+
+  /* ===== Tasks ===== */
+  .tasks-title {
+    background: #4c4c4c;
+    color: #ffff55;
+    padding: 8px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: bold;
+    border: 3px solid;
+    border-color: #6c6c6c #2d2d2d #2d2d2d #6c6c6c;
+    margin-bottom: 6px;
+  }
+  .tasks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .task-card {
+    background: #b8b8b8;
+    border: 4px solid;
+    border-color: #ffffff #555555 #555555 #ffffff;
+    padding: 8px 6px;
+    text-align: center;
+    cursor: pointer;
+    transition: none;
+    position: relative;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    font-family: 'Courier New', monospace;
+  }
+  .task-card:active {
+    border-color: #555555 #ffffff #ffffff #555555;
+  }
+  .task-card.completed {
+    border-color: #55ff55 #007700 #007700 #55ff55;
+    background: #aaffaa;
+  }
+  .task-card .task-icon {
+    font-size: 24px;
+    display: block;
+    margin-bottom: 2px;
+    image-rendering: pixelated;
+  }
+  .task-card .task-name {
+    font-size: 11px;
+    font-weight: bold;
+    color: #2d2d2d;
+  }
+  .task-card .task-xp {
+    font-size: 8px;
+    color: #005500;
+    margin-top: 2px;
+  }
+  .task-card .check-mark {
+    display: none;
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    font-size: 16px;
+    color: #00aa00;
+  }
+  .task-card.completed .check-mark {
+    display: block;
+  }
+
+  /* ===== Summary ===== */
+  .summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 4px;
+    margin: 10px 0;
+  }
+  .summary-item {
+    background: #4c4c4c;
+    border: 3px solid;
+    border-color: #6c6c6c #2d2d2d #2d2d2d #6c6c6c;
+    padding: 8px 4px;
+    text-align: center;
+  }
+  .summary-item .num {
+    font-size: 18px;
+    font-weight: bold;
+    color: #55ff55;
+  }
+  .summary-item .label {
+    font-size: 7px;
+    color: #aaaaaa;
+    margin-top: 3px;
+  }
+
+  /* ===== Bottom ===== */
+  .bottom-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-reset {
+    background: #8b8b8b;
+    color: #2d2d2d;
+    border: 4px solid;
+    border-color: #ffffff #555555 #555555 #ffffff;
+    padding: 8px 12px;
+    font-size: 9px;
+    cursor: pointer;
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+  }
+  .btn-reset:active {
+    border-color: #555555 #ffffff #ffffff #555555;
+  }
+  .achievement-badge {
+    background: #4c4c4c;
+    color: #ffff55;
+    border: 3px solid;
+    border-color: #6c6c6c #2d2d2d #2d2d2d #6c6c6c;
+    padding: 6px 10px;
+    font-size: 8px;
+    font-family: 'Courier New', monospace;
+    text-align: center;
+    flex: 1;
+  }
+
+  /* ===== Animations ===== */
+  @keyframes mcBounce {
+    0% { transform: translateY(0); }
+    33% { transform: translateY(-12px); }
+    66% { transform: translateY(-6px); }
+    100% { transform: translateY(0); }
+  }
+  @keyframes mcFeed {
+    0% { transform: scale(1) rotate(0deg); }
+    25% { transform: scale(1.1) rotate(-3deg); }
+    50% { transform: scale(1.15) rotate(3deg); }
+    75% { transform: scale(1.05) rotate(-2deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+  @keyframes mcLevelUp {
+    0% { transform: scale(1); }
+    25% { transform: scale(1.2) rotate(-5deg); }
+    50% { transform: scale(0.9) rotate(3deg); }
+    75% { transform: scale(1.1) rotate(-2deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+  .level-up-anim {
+    animation: mcLevelUp 0.6s steps(4);
+  }
+
+  /* ===== Confetti (Minecraft style) ===== */
+  .mc-confetti {
+    position: fixed;
+    width: 8px;
+    height: 8px;
+    pointer-events: none;
+    z-index: 999;
+    image-rendering: pixelated;
+    animation: mcFall 2s steps(10) forwards;
+  }
+  @keyframes mcFall {
+    0% { opacity: 1; transform: translateY(0) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(500px) rotate(360deg); }
+  }
+
+  /* ===== Floating XP ===== */
+  .float-xp {
+    position: fixed;
+    font-size: 18px;
+    font-weight: bold;
+    color: #55ff55;
+    pointer-events: none;
+    z-index: 998;
+    font-family: 'Courier New', monospace;
+    animation: floatUp 1s steps(8) forwards;
+    text-shadow: 2px 2px #005500;
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(-70px); }
+  }
+
+  /* ===== Modal (Minecraft style) ===== */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal-box {
+    background: #c6c6c6;
+    border: 6px solid;
+    border-color: #ffffff #555555 #555555 #ffffff;
+    padding: 30px 24px;
+    text-align: center;
+    max-width: 300px;
+    animation: mcPop 0.3s steps(4);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  }
+  @keyframes mcPop {
+    0% { transform: scale(0); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+  }
+  .modal-box h2 {
+    font-size: 22px;
+    color: #55ff55;
+    font-family: 'Courier New', monospace;
+    text-shadow: 2px 2px #005500;
+    margin-bottom: 8px;
+  }
+  .modal-box .level-title {
+    font-size: 14px;
+    color: #ffff55;
+    margin-bottom: 6px;
+    font-weight: bold;
+  }
+  .modal-box p {
+    font-size: 11px;
+    color: #444;
+    margin-bottom: 18px;
+  }
+  .modal-box .btn-ok {
+    background: #4c4c4c;
+    color: #55ff55;
+    border: 4px solid;
+    border-color: #6c6c6c #2d2d2d #2d2d2d #6c6c6c;
+    padding: 10px 30px;
+    font-size: 14px;
+    cursor: pointer;
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+  }
+  .modal-box .btn-ok:active {
+    border-color: #2d2d2d #6c6c6c #6c6c6c #2d2d2d;
+  }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 400px) {
+    .header h1 { font-size: 14px; }
+    .monster-area img { max-width: 120px; }
+    .task-card .task-icon { font-size: 20px; }
+    .task-card .task-name { font-size: 9px; }
+    .summary-item .num { font-size: 14px; }
+  }
+
+  /* ===== Tooltip / Footer ===== */
+  .tip {
+    text-align: center;
+    margin-top: 10px;
+    font-size: 8px;
+    color: #666;
+    padding-bottom: 6px;
+  }
+  .tip span { color: #55ff55; }
+</style>
+</head>
+<body>
+
+<div class="container" id="app">
+  <!-- Header -->
+  <div class="header">
+    <h1>⛏️ 學習進度怪獸</h1>
+    <div class="subtitle">餵怪獸 ⚔️ 升呢 ⬆️ 變最強！</div>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+    <!-- Monster -->
+    <div class="monster-area">
+      <img id="monsterImg" src="minecraft_monster.png" alt="Minecraft怪獸" onclick="petMonster()">
+      <div class="monster-level" id="levelDisplay">Lv.1</div>
+      <div class="monster-name-tag">🌿 草泥怪獸</div>
+    </div>
+
+    <!-- XP Bar -->
+    <div class="xp-section">
+      <div class="xp-label">
+        <span><span class="xp-icon">⬡</span> XP</span>
+        <span id="xpText">0 / 50</span>
+      </div>
+      <div class="xp-bar-outer">
+        <div class="xp-bar-inner" id="xpBar"></div>
+      </div>
+      <div class="xp-text-sm" id="levelTitle">🥚 怪獸BB</div>
+      <div class="streak-display">
+        <span class="fire">🔥</span> 連續學習 <span class="num" id="streakNum">0</span> 日
+      </div>
+    </div>
+
+    <!-- Daily Tasks -->
+    <div class="tasks-title">📋 今日任務 — 餵怪獸！</div>
+    <div class="tasks" id="tasksContainer"></div>
+
+    <!-- Summary -->
+    <div class="summary">
+      <div class="summary-item">
+        <div class="num" id="todayCount">0</div>
+        <div class="label">✅ 今日完成</div>
+      </div>
+      <div class="summary-item">
+        <div class="num" id="totalCompleted">0</div>
+        <div class="label">🏆 總完成</div>
+      </div>
+      <div class="summary-item">
+        <div class="num" id="totalXp">0</div>
+        <div class="label">⭐ 總 XP</div>
+      </div>
+    </div>
+
+    <!-- Bottom -->
+    <div class="bottom-row">
+      <button class="btn-reset" onclick="resetDay()">🔄 重置</button>
+      <div class="achievement-badge" id="achievementBadge">🏆 無成就</div>
+    </div>
+
+    <div class="tip">💡 Click 怪獸摸頭 · Click 任務餵食 · <span>自動存檔</span></div>
+  </div>
+</div>
+
+<!-- Level Up Modal -->
+<div class="modal-overlay" id="levelUpModal">
+  <div class="modal-box">
+    <h2>⬆ LEVEL UP!</h2>
+    <div class="level-title" id="levelUpTitle">Lv.2 🌟 小怪獸</div>
+    <p id="levelUpText">草泥怪獸變得更強大啦！</p>
+    <button class="btn-ok" onclick="closeModal()">✔ 好嘢！</button>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const SUBJECTS = [
+  { id: 'english',    icon: '📖', name: '英文',    xp: 15 },
+  { id: 'maths',      icon: '🔢', name: '數學',    xp: 15 },
+  { id: 'chinese',    icon: '🀄', name: '中文',    xp: 10 },
+  { id: 'gs',         icon: '🌍', name: '通識',    xp: 10 },
+  { id: 'reading',    icon: '📚', name: '閱讀',    xp: 20 },
+  { id: 'writing',    icon: '✏️', name: '寫作',    xp: 20 },
+  { id: 'spelling',   icon: '🔤', name: '串字',    xp: 10 },
+  { id: 'oral',       icon: '🎤', name: '朗讀',    xp: 10 },
+];
+
+const LEVELS = [
+  { level: 1,  xpNeeded: 50,  title: '🥚 怪獸BB' },
+  { level: 2,  xpNeeded: 80,  title: '🐣 草泥BB+' },
+  { level: 3,  xpNeeded: 120, title: '🌟 小草泥' },
+  { level: 4,  xpNeeded: 160, title: '⭐ 亮晶晶怪獸' },
+  { level: 5,  xpNeeded: 200, title: '🔥 火焰草泥' },
+  { level: 6,  xpNeeded: 250, title: '🌪️ 旋風草泥' },
+  { level: 7,  xpNeeded: 300, title: '💎 鑽石草泥' },
+  { level: 8,  xpNeeded: 350, title: '🌈 彩虹草泥' },
+  { level: 9,  xpNeeded: 450, title: '🦸 英雄草泥' },
+  { level: 10, xpNeeded: 999, title: '👑 傳說草泥王' },
+];
+
+const ACHIEVEMENTS = [
+  { id: 'first',    name: '第一次餵食',       check: s => s.totalCompleted >= 1 },
+  { id: 'five',     name: '完成5個任務',      check: s => s.totalCompleted >= 5 },
+  { id: 'ten',      name: '完成10個任務',     check: s => s.totalCompleted >= 10 },
+  { id: 'twenty',   name: '完成20個任務',     check: s => s.totalCompleted >= 20 },
+  { id: 'lv3',      name: '升到Lv.3',        check: s => s.level >= 3 },
+  { id: 'lv5',      name: '升到Lv.5',        check: s => s.level >= 5 },
+  { id: 'lv10',     name: '升到Lv.10',       check: s => s.level >= 10 },
+  { id: 'allToday', name: '今日全清',         check: s => SUBJECTS.every(t => s.todayDone.includes(t.id)) },
+  { id: 'streak3',  name: '連續3日',          check: s => s.streak >= 3 },
+  { id: 'streak7',  name: '連續7日',          check: s => s.streak >= 7 },
+];
+
+// ===== STATE =====
+let state;
+
+function defaultState() {
+  const today = new Date().toDateString();
+  return {
+    level: 1,
+    xp: 0,
+    totalXp: 0,
+    totalCompleted: 0,
+    today: today,
+    todayDone: [],
+    streak: 0,
+    lastDate: today,
+    achievements: [],
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('mcMonsterState');
+    if (raw) {
+      const p = JSON.parse(raw);
+      const today = new Date().toDateString();
+      if (p.today !== today) {
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        const yStr = yesterday.toDateString();
+        if (p.lastDate === yStr) p.streak = (p.streak || 0) + 1;
+        else if (p.lastDate !== today) p.streak = 0;
+        p.today = today;
+        p.todayDone = [];
+      }
+      p.lastDate = today;
+      p.achievements = p.achievements || [];
+      p.totalXp = p.totalXp || 0;
+      p.totalCompleted = p.totalCompleted || 0;
+      p.level = p.level || 1;
+      p.xp = p.xp || 0;
+      return p;
+    }
+  } catch(e) {}
+  return defaultState();
+}
+
+function saveState() {
+  localStorage.setItem('mcMonsterState', JSON.stringify(state));
+}
+
+// ===== LEVEL =====
+function getLevelInfo(lvl) {
+  return LEVELS[Math.min(lvl - 1, LEVELS.length - 1)];
+}
+
+function getXpForNextLevel(lvl) {
+  return getLevelInfo(lvl).xpNeeded;
+}
+
+// ===== UI =====
+function updateUI(animate) {
+  const info = getLevelInfo(state.level);
+  document.getElementById('levelDisplay').textContent = 'Lv.' + state.level;
+  document.getElementById('levelTitle').textContent = info.title;
+
+  const xpNeeded = getXpForNextLevel(state.level);
+  document.getElementById('xpText').textContent = state.xp + ' / ' + xpNeeded;
+  const pct = Math.min(100, (state.xp / xpNeeded) * 100);
+  document.getElementById('xpBar').style.width = pct + '%';
+
+  document.getElementById('todayCount').textContent = state.todayDone.length;
+  document.getElementById('totalCompleted').textContent = state.totalCompleted;
+  document.getElementById('totalXp').textContent = state.totalXp;
+  document.getElementById('streakNum').textContent = state.streak;
+
+  updateAchievementBadge();
+  renderTasks();
+  saveState();
+}
+
+function renderTasks() {
+  const container = document.getElementById('tasksContainer');
+  container.innerHTML = '';
+  SUBJECTS.forEach(sub => {
+    const done = state.todayDone.includes(sub.id);
+    const card = document.createElement('div');
+    card.className = 'task-card' + (done ? ' completed' : '');
+    card.innerHTML = `
+      <span class="check-mark">✔</span>
+      <span class="task-icon">${sub.icon}</span>
+      <span class="task-name">${sub.name}</span>
+      <span class="task-xp">+${sub.xp} XP</span>
+    `;
+    card.addEventListener('click', () => completeTask(sub));
+    container.appendChild(card);
+  });
+}
+
+// ===== COMPLETE TASK =====
+function completeTask(sub) {
+  if (state.todayDone.includes(sub.id)) return;
+
+  state.todayDone.push(sub.id);
+  state.xp += sub.xp;
+  state.totalXp += sub.xp;
+  state.totalCompleted += 1;
+
+  showFloatXP('+' + sub.xp + ' XP');
+
+  const monster = document.getElementById('monsterImg');
+  monster.classList.remove('feed-anim');
+  void monster.offsetWidth;
+  monster.classList.add('feed-anim');
+
+  const xpNeeded = getXpForNextLevel(state.level);
+  if (state.xp >= xpNeeded && state.level < LEVELS.length) {
+    state.xp -= xpNeeded;
+    state.level += 1;
+    monster.classList.remove('level-up-anim');
+    void monster.offsetWidth;
+    monster.classList.add('level-up-anim');
+    setTimeout(() => {
+      showLevelUpModal(state.level);
+      mcConfetti();
+    }, 400);
+  }
+
+  checkAchievements();
+  updateUI();
+}
+
+function showFloatXP(text) {
+  const el = document.createElement('div');
+  el.className = 'float-xp';
+  el.textContent = text;
+  const monster = document.getElementById('monsterImg');
+  const rect = monster.getBoundingClientRect();
+  el.style.left = (rect.left + rect.width/2 - 30) + 'px';
+  el.style.top = (rect.top - 10) + 'px';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1000);
+}
+
+// ===== LEVEL UP =====
+function showLevelUpModal(newLevel) {
+  const info = getLevelInfo(newLevel);
+  document.getElementById('levelUpTitle').textContent = 'Lv.' + newLevel + ' ' + info.title;
+  document.getElementById('levelUpText').textContent = '草泥怪獸變得更強大啦！繼續努力！';
+  document.getElementById('levelUpModal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('levelUpModal').classList.remove('show');
+}
+
+// ===== CONFETTI =====
+function mcConfetti() {
+  const colors = ['#55ff55', '#ffff55', '#ff5555', '#5555ff', '#ffaa00', '#ff55ff', '#55ffff'];
+  for (let i = 0; i < 40; i++) {
+    const p = document.createElement('div');
+    p.className = 'mc-confetti';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.top = '-8px';
+    p.style.background = colors[i % colors.length];
+    p.style.width = (Math.floor(Math.random() * 3) + 1) * 4 + 'px';
+    p.style.height = (Math.floor(Math.random() * 3) + 1) * 4 + 'px';
+    p.style.animationDelay = (Math.random() * 0.4) + 's';
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 2500);
+  }
+}
+
+// ===== ACHIEVEMENTS =====
+function checkAchievements() {
+  ACHIEVEMENTS.forEach(ach => {
+    if (!state.achievements.includes(ach.id) && ach.check(state)) {
+      state.achievements.push(ach.id);
+      setTimeout(() => alert('🏆 解鎖成就：' + ach.name + '！'), 600);
+    }
+  });
+}
+
+function updateAchievementBadge() {
+  const b = document.getElementById('achievementBadge');
+  const n = state.achievements.length;
+  b.textContent = n === 0 ? '🏆 無成就' : '🏆 ' + n + '/' + ACHIEVEMENTS.length + ' 成就';
+}
+
+// ===== PET =====
+function petMonster() {
+  const monster = document.getElementById('monsterImg');
+  monster.classList.remove('bounce');
+  void monster.offsetWidth;
+  monster.classList.add('bounce');
+  showFloatXP('😊 好開心');
+}
+
+// ===== RESET =====
+function resetDay() {
+  if (!confirm('重置今日進度？')) return;
+  state.todayDone = [];
+  state.xp = 0;
+  updateUI();
+}
+
+// ===== INIT =====
+state = loadState();
+updateUI();
+</script>
+</body>
+</html>
